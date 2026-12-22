@@ -165,7 +165,7 @@ export default function Footer() {
                 {/* Bottom Section */}
                 <div className="flex flex-col justify-between gap-6 py-7 sm:flex-row sm:items-center">
                     <p className="text-[10px] tracking-wide text-white/35">
-                        © {new Date().getFullYear()} NOIR STUDIO. All rights reserved.
+                        © 2026 NOIR STUDIO. All rights reserved.
                     </p>
 
                     <div className="flex items-center gap-6">
