@@ -157,7 +157,7 @@ export default function HeroSection() {
                             className="absolute left-[5%] top-[13%] z-10 h-[65%] w-[49%] overflow-hidden border-[6px] border-white bg-neutral-100 shadow-[0_25px_60px_rgba(0,0,0,0.12)] sm:border-[9px]"
                         >
                             <Image
-                                src="/images/banner/banner3.jpg"
+                                src="/images/banner/banner3.webp"
                                 alt="NOIR fashion editorial"
                                 fill
                                 priority
@@ -177,7 +177,7 @@ export default function HeroSection() {
                             className="absolute right-[3%] top-[8%] z-20 h-[66%] w-[49%] overflow-hidden border-[6px] border-white bg-neutral-100 shadow-[0_25px_60px_rgba(0,0,0,0.12)] sm:border-[9px]"
                         >
                             <Image
-                                src="/images/banner/banner5.jpg"
+                                src="/images/banner/banner5.webp"
                                 alt="NOIR contemporary collection"
                                 fill
                                 priority
@@ -197,7 +197,7 @@ export default function HeroSection() {
                             className="absolute bottom-[2%] left-1/2 z-30 h-[67%] w-[58%] -translate-x-1/2 overflow-hidden border-[7px] border-white bg-neutral-100 shadow-[0_30px_80px_rgba(0,0,0,0.18)] sm:border-[10px]"
                         >
                             <Image
-                                src="/images/banner/banner6.jpg"
+                                src="/images/banner/banner6.webp"
                                 alt="NOIR premium fashion collection"
                                 fill
                                 priority

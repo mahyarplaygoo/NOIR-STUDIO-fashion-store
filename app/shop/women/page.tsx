@@ -145,7 +145,7 @@ export default function WomenPage() {
             <section className="relative min-h-[620px] overflow-hidden bg-neutral-200 sm:min-h-[700px] lg:min-h-[780px]">
 
                 <Image
-                    src="/images/banner/banner-women.jpg"
+                    src="/images/banner/banner-women.webp"
                     alt="NOIR Women's Collection"
                     fill
                     priority
@@ -401,7 +401,7 @@ export default function WomenPage() {
 
                     <div className="relative min-h-[400px] bg-neutral-200 lg:min-h-[650px]">
                         <Image
-                            src="/images/banner/women.jpg"
+                            src="/images/banner/women.webp"
                             alt="NOIR Women's Editorial"
                             fill
                             sizes="(max-width: 1024px) 100vw, 50vw"

@@ -21,7 +21,7 @@ export default function EditorialBanner() {
                 >
                     {/* Background Image */}
                     <Image
-                        src="/images/banner/banner10.jpg"
+                        src="/images/banner/banner10.webp"
                         alt="NOIR luxury fashion editorial"
                         fill
                         sizes="100vw"

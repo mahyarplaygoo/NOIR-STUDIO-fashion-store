@@ -14,7 +14,7 @@ export default function ShopHero() {
             {/* Background Image */}
             <div className="absolute inset-0 -z-20">
                 <Image
-                    src="/images/banner/shop-hero.jpg"
+                    src="/images/banner/shop-hero.webp"
                     alt="NOIR fashion editorial collection"
                     fill
                     priority

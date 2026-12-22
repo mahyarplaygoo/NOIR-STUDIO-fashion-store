@@ -147,7 +147,7 @@ export default function MenPage() {
             <section className="relative min-h-[620px] overflow-hidden bg-neutral-900 sm:min-h-[700px] lg:min-h-[780px]">
 
                 <Image
-                    src="/images/banner/banner-men.jpg"
+                    src="/images/banner/banner-men.webp"
                     alt="NOIR Men's Collection"
                     fill
                     priority
@@ -402,7 +402,7 @@ export default function MenPage() {
 
                     <div className="relative min-h-[400px] bg-neutral-200 lg:min-h-[650px]">
                         <Image
-                            src="/images/banner/editorial.jpg"
+                            src="/images/banner/editorial.webp"
                             alt="NOIR Editorial Collection"
                             fill
                             sizes="(max-width: 1024px) 100vw, 50vw"
