@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
     motion,
-    AnimatePresence,
     useMotionValue,
     animate,
     useReducedMotion,
@@ -52,14 +51,17 @@ const reviews = [
 
 export default function CustomerReviews() {
     const [activeIndex, setActiveIndex] = useState(0);
+
     const [dimensions, setDimensions] = useState({
         step: 0,
         maxDrag: 0,
     });
 
-    const viewportRef = useRef<HTMLDivElement>(null);
-    const trackRef = useRef<HTMLDivElement>(null);
-    const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const viewportRef = useRef<HTMLDivElement | null>(null);
+    const trackRef = useRef<HTMLDivElement | null>(null);
+
+    // motion.article uses HTMLElement, not HTMLDivElement.
+    const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
     const x = useMotionValue(0);
     const reduceMotion = useReducedMotion();
@@ -76,6 +78,7 @@ export default function CustomerReviews() {
         const gap = parseFloat(trackStyle.columnGap) || 0;
 
         const step = cardWidth + gap;
+
         const maxDrag = Math.max(
             0,
             track.scrollWidth - viewport.clientWidth,
@@ -106,7 +109,16 @@ export default function CustomerReviews() {
             observer.observe(trackRef.current);
         }
 
-        return () => observer.disconnect();
+        cardRefs.current.forEach((card) => {
+            if (card) observer.observe(card);
+        });
+
+        window.addEventListener("resize", updateDimensions);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", updateDimensions);
+        };
     }, []);
 
     useEffect(() => {
@@ -122,10 +134,11 @@ export default function CustomerReviews() {
             stiffness: 260,
             damping: 30,
             mass: 0.8,
+            duration: reduceMotion ? 0 : undefined,
         });
 
         return () => controls.stop();
-    }, [activeIndex, dimensions, x]);
+    }, [activeIndex, dimensions, x, reduceMotion]);
 
     const goToSlide = (index: number) => {
         const nextIndex = Math.max(
@@ -138,7 +151,10 @@ export default function CustomerReviews() {
 
     const handleDragEnd = (
         _: MouseEvent | TouchEvent | PointerEvent,
-        info: { offset: { x: number }; velocity: { x: number } },
+        info: {
+            offset: { x: number };
+            velocity: { x: number };
+        },
     ) => {
         if (!dimensions.step) return;
 
@@ -176,10 +192,10 @@ export default function CustomerReviews() {
 
                 {/* Header */}
                 <motion.div
-                    initial={{ opacity: 0, y: 25 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 25 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.3 }}
-                    transition={{ duration: 0.6 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.6 }}
                     className="mb-10 flex flex-col justify-between gap-7 border-b border-black/10 pb-8 sm:mb-14 md:flex-row md:items-end"
                 >
                     <div>
@@ -260,7 +276,7 @@ export default function CustomerReviews() {
                                                 : 0.75,
                                     }}
                                     transition={{
-                                        duration: 0.3,
+                                        duration: reduceMotion ? 0 : 0.3,
                                         ease: "easeOut",
                                     }}
                                     className="flex w-[calc(100vw-64px)] max-w-[430px] shrink-0 flex-col justify-between border border-black/10 bg-white p-6 sm:w-[calc(100vw-100px)] sm:p-8"
@@ -398,12 +414,12 @@ export default function CustomerReviews() {
                     {reviews.map((review, index) => (
                         <motion.article
                             key={review.id}
-                            initial={{ opacity: 0, y: 35 }}
+                            initial={reduceMotion ? false : { opacity: 0, y: 35 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, amount: 0.2 }}
                             transition={{
-                                duration: 0.55,
-                                delay: index * 0.12,
+                                duration: reduceMotion ? 0 : 0.55,
+                                delay: reduceMotion ? 0 : index * 0.12,
                             }}
                             className="group flex min-h-[350px] flex-col justify-between border border-black/10 bg-white p-6 transition-all duration-500 hover:border-black hover:bg-[#F8F8F8] lg:p-9"
                         >
@@ -471,10 +487,10 @@ export default function CustomerReviews() {
 
                 {/* Bottom Link */}
                 <motion.div
-                    initial={{ opacity: 0 }}
+                    initial={reduceMotion ? false : { opacity: 0 }}
                     whileInView={{ opacity: 1 }}
                     viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.6 }}
                     className="mt-10 flex flex-col items-start justify-between gap-5 border-t border-black/10 pt-7 sm:flex-row sm:items-center"
                 >
                     <p className="text-[11px] leading-6 tracking-wide text-black/45 sm:text-xs">
