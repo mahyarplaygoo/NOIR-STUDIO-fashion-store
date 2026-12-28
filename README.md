@@ -16,7 +16,8 @@ NOIR STUDIO is designed to provide a premium online shopping experience with a c
 
 ### 🛍️ Shop
 
-![Shop](screenshots/shop.png)
+![Shop](screenshots/Screenshot(337).png)
+![Products](screenshots/Screenshot(341).png)
 
 ### 👕 Product Details
 
@@ -24,7 +25,7 @@ NOIR STUDIO is designed to provide a premium online shopping experience with a c
 
 ### 🛒 Shopping Cart
 
-![Shopping Cart](screenshots/cart.png)
+![Shopping Cart](screenshots/Screenshot(340).png)
 
 ### 💳 Checkout
 
