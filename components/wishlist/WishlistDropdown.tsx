@@ -9,7 +9,6 @@ import {
     X,
     ArrowRight,
     Trash2,
-    ShoppingBag,
     ArrowUpRight,
 } from "lucide-react";
 
@@ -100,7 +99,7 @@ export default function WishlistDropdown() {
     // --------------------------------------------------
 
     useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
+        const handleClickOutside = (event: MouseEvent | TouchEvent) => {
             if (
                 dropdownRef.current &&
                 !dropdownRef.current.contains(event.target as Node)
@@ -116,10 +115,12 @@ export default function WishlistDropdown() {
         };
 
         document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("touchstart", handleClickOutside);
         document.addEventListener("keydown", handleEscape);
 
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("touchstart", handleClickOutside);
             document.removeEventListener("keydown", handleEscape);
         };
     }, []);
@@ -141,6 +142,7 @@ export default function WishlistDropdown() {
 
             {/* Wishlist Trigger */}
             <button
+                type="button"
                 onClick={() => {
                     syncWishlist();
                     setOpen((prev) => !prev);
@@ -198,7 +200,7 @@ export default function WishlistDropdown() {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.2 }}
-                            className="fixed inset-0 z-40 bg-black/10 backdrop-blur-[2px] sm:hidden"
+                            className="fixed inset-0 z-40 bg-black/20 backdrop-blur-[2px] sm:hidden"
                             onClick={() => setOpen(false)}
                         />
 
@@ -223,11 +225,19 @@ export default function WishlistDropdown() {
                                 duration: 0.25,
                                 ease: [0.22, 1, 0.36, 1],
                             }}
-                            className="absolute right-0 top-[calc(100%+18px)] z-50 w-[calc(100vw-32px)] max-w-[390px] border border-black/[0.08] bg-white shadow-[0_25px_80px_rgba(0,0,0,0.13)] sm:w-[390px]"
+                            className="
+                                fixed left-4 right-4 top-[76px] z-50
+                                flex max-h-[calc(100dvh-92px)] flex-col
+                                overflow-hidden border border-black/[0.08]
+                                bg-white shadow-[0_25px_80px_rgba(0,0,0,0.13)]
+                                sm:absolute sm:left-auto sm:right-0
+                                sm:top-[calc(100%+18px)] sm:w-[390px]
+                                sm:max-h-[min(650px,calc(100dvh-100px))]
+                            "
                         >
 
                             {/* Header */}
-                            <div className="flex items-center justify-between border-b border-black/[0.07] px-6 py-5">
+                            <div className="flex shrink-0 items-center justify-between border-b border-black/[0.07] px-4 py-4 sm:px-6 sm:py-5">
                                 <div>
                                     <div className="flex items-center gap-2">
                                         <h3 className="text-sm font-semibold tracking-tight text-black">
@@ -247,16 +257,17 @@ export default function WishlistDropdown() {
                                 </div>
 
                                 <button
+                                    type="button"
                                     onClick={() => setOpen(false)}
                                     aria-label="Close wishlist"
-                                    className="flex h-8 w-8 items-center justify-center text-black/40 transition-all hover:bg-black/[0.05] hover:text-black"
+                                    className="flex h-9 w-9 items-center justify-center text-black/40 transition-all hover:bg-black/[0.05] hover:text-black"
                                 >
                                     <X size={17} strokeWidth={1.5} />
                                 </button>
                             </div>
 
                             {/* Products */}
-                            <div className="max-h-[370px] overflow-y-auto px-6">
+                            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 scrollbar-thin sm:px-6">
                                 <AnimatePresence mode="popLayout" initial={false}>
                                     {items.length > 0 ? (
                                         <div className="divide-y divide-black/[0.07]">
@@ -280,19 +291,19 @@ export default function WishlistDropdown() {
                                                         duration: 0.2,
                                                         delay: index * 0.03,
                                                     }}
-                                                    className="flex gap-4 py-5"
+                                                    className="flex gap-3 py-4 sm:gap-4 sm:py-5"
                                                 >
                                                     {/* Product Image */}
                                                     <Link
                                                         href={`/product/${item.slug}`}
                                                         onClick={() => setOpen(false)}
-                                                        className="group relative h-[105px] w-[82px] shrink-0 overflow-hidden bg-[#F4F4F4]"
+                                                        className="group relative h-[94px] w-[72px] shrink-0 overflow-hidden bg-[#F4F4F4] sm:h-[105px] sm:w-[82px]"
                                                     >
                                                         <Image
                                                             src={item.thumbnail || item.images[0]}
                                                             alt={item.name}
                                                             fill
-                                                            sizes="82px"
+                                                            sizes="(max-width: 640px) 72px, 82px"
                                                             className="object-cover transition-transform duration-500 group-hover:scale-105"
                                                         />
                                                     </Link>
@@ -309,16 +320,17 @@ export default function WishlistDropdown() {
                                                                     <Link
                                                                         href={`/product/${item.slug}`}
                                                                         onClick={() => setOpen(false)}
-                                                                        className="mt-1 block line-clamp-2 text-[12px] font-medium leading-5 text-black transition-opacity hover:opacity-50"
+                                                                        className="mt-1 block line-clamp-2 text-[11px] font-medium leading-5 text-black transition-opacity hover:opacity-50 sm:text-[12px]"
                                                                     >
                                                                         {item.name}
                                                                     </Link>
                                                                 </div>
 
                                                                 <button
+                                                                    type="button"
                                                                     onClick={() => handleRemove(item.id)}
                                                                     aria-label={`Remove ${item.name}`}
-                                                                    className="shrink-0 text-black/30 transition-colors hover:text-red-500"
+                                                                    className="flex h-6 w-6 shrink-0 items-center justify-center text-black/30 transition-colors hover:text-red-500"
                                                                 >
                                                                     <Trash2
                                                                         size={14}
@@ -329,15 +341,15 @@ export default function WishlistDropdown() {
                                                         </div>
 
                                                         {/* Price & View */}
-                                                        <div className="flex items-center justify-between">
-                                                            <span className="text-xs font-semibold text-black">
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span className="whitespace-nowrap text-xs font-semibold text-black">
                                                                 {formatPrice(item.price)}
                                                             </span>
 
                                                             <Link
                                                                 href={`/product/${item.slug}`}
                                                                 onClick={() => setOpen(false)}
-                                                                className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-black transition-opacity hover:opacity-50"
+                                                                className="flex items-center gap-1 whitespace-nowrap text-[8px] font-semibold uppercase tracking-[0.08em] text-black transition-opacity hover:opacity-50 sm:text-[9px] sm:tracking-[0.12em]"
                                                             >
                                                                 View Product
                                                                 <ArrowRight size={12} />
@@ -352,7 +364,7 @@ export default function WishlistDropdown() {
                                         <motion.div
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
-                                            className="flex flex-col items-center py-14 text-center"
+                                            className="flex flex-col items-center py-10 text-center sm:py-14"
                                         >
                                             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F5F5F5]">
                                                 <Heart
@@ -399,9 +411,9 @@ export default function WishlistDropdown() {
                                             opacity: 0,
                                             height: 0,
                                         }}
-                                        className="overflow-hidden border-t border-black/[0.07]"
+                                        className="shrink-0 overflow-hidden border-t border-black/[0.07]"
                                     >
-                                        <div className="px-6 py-5">
+                                        <div className="px-4 py-4 sm:px-6 sm:py-5">
                                             <div className="flex items-center justify-between">
                                                 <span className="text-[10px] font-medium uppercase tracking-[0.15em] text-black/50">
                                                     Saved Products
@@ -415,13 +427,13 @@ export default function WishlistDropdown() {
                                             <Link
                                                 href="/wishlist"
                                                 onClick={() => setOpen(false)}
-                                                className="mt-5 flex h-11 w-full items-center justify-center gap-2 bg-black text-[10px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-black/80"
+                                                className="mt-4 flex h-10 w-full items-center justify-center gap-2 bg-black text-[9px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-black/80 sm:mt-5 sm:h-11 sm:text-[10px]"
                                             >
                                                 View Wishlist
                                                 <ArrowRight size={14} />
                                             </Link>
 
-                                            <div className="mt-5 flex items-center justify-center gap-2">
+                                            <div className="mt-4 flex items-center justify-center gap-2 sm:mt-5">
                                                 <span className="h-1 w-1 rounded-full bg-black/30" />
 
                                                 <p className="text-[8px] uppercase tracking-[0.18em] text-black/35">

@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import RegisterVisual from "./RegisterVisual";
 import RegisterForm from "./RegisterForm";
@@ -13,10 +13,10 @@ export default function RegisterPage() {
     return (
         <main className="min-h-screen bg-white text-black">
 
-            <div className="grid min-h-screen lg:grid-cols-2">
+            <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
 
                 {/* Form Side */}
-                <section className="relative flex min-h-screen flex-col px-6 py-7 sm:px-12 lg:px-16 xl:px-24">
+                <section className="relative flex min-h-screen flex-col px-5 py-6 sm:px-10 sm:py-8 lg:px-12 xl:px-20">
 
                     {/* Header */}
                     <motion.header
@@ -46,7 +46,7 @@ export default function RegisterPage() {
                     </motion.header>
 
                     {/* Form Content */}
-                    <div className="flex flex-1 items-center justify-center py-16">
+                    <div className="flex flex-1 items-center justify-center py-12 sm:py-16">
 
                         <motion.div
                             initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
@@ -59,7 +59,7 @@ export default function RegisterPage() {
                         >
                             <div className="mb-10">
 
-                                <span className="text-[9px] font-semibold uppercase tracking-[0.35em] text-neutral-400">
+                                <span className="text-[9px] font-semibold uppercase tracking-[0.35em] text-neutral-500">
                                     NOIR MEMBERSHIP
                                 </span>
 
@@ -71,7 +71,7 @@ export default function RegisterPage() {
                                     </span>
                                 </h1>
 
-                                <p className="mt-5 max-w-sm text-xs leading-6 text-neutral-500">
+                                <p className="mt-5 max-w-sm text-xs leading-6 text-neutral-600">
                                     Join NOIR and discover a more personal
                                     approach to contemporary fashion.
                                 </p>
@@ -82,7 +82,7 @@ export default function RegisterPage() {
 
                             <div className="mt-8 border-t border-neutral-200 pt-7">
 
-                                <p className="text-center text-[11px] text-neutral-500">
+                                <p className="text-center text-[11px] text-neutral-600">
                                     Already have an account?
 
                                     <Link
@@ -98,13 +98,13 @@ export default function RegisterPage() {
                     </div>
 
                     {/* Footer */}
-                    <footer className="flex items-center justify-between border-t border-neutral-100 pt-5">
+                    <footer className="flex items-center justify-between gap-3 border-t border-neutral-100 pt-5">
 
-                        <span className="text-[8px] uppercase tracking-[0.2em] text-neutral-400">
+                        <span className="text-[8px] uppercase tracking-[0.2em] text-neutral-500">
                             © 2026 NOIR STUDIO
                         </span>
 
-                        <span className="text-[8px] uppercase tracking-[0.2em] text-neutral-400">
+                        <span className="text-[8px] uppercase tracking-[0.2em] text-neutral-500">
                             Beyond the ordinary.
                         </span>
 
@@ -112,12 +112,18 @@ export default function RegisterPage() {
 
                 </section>
 
-                {/* Visual Side */}
-                <div className="hidden lg:block">
+                {/* Visual Side - Desktop */}
+                <div className="relative hidden min-h-screen lg:block">
+                    <RegisterVisual />
+                </div>
+
+                {/* Visual Side - Mobile & Tablet */}
+                <div className="relative block min-h-[650px] sm:min-h-[750px] lg:hidden">
                     <RegisterVisual />
                 </div>
 
             </div>
+
         </main>
     );
 }

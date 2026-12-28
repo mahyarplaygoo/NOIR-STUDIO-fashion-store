@@ -39,7 +39,7 @@ export default function LoginForm() {
 
         if (!email.trim()) {
             nextErrors.email = "Email address is required.";
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
             nextErrors.email = "Please enter a valid email address.";
         }
 
@@ -53,7 +53,6 @@ export default function LoginForm() {
 
         setLoading(true);
 
-        // Demo only: replace this with your authentication API.
         await new Promise((resolve) => setTimeout(resolve, 900));
 
         setLoading(false);
@@ -63,8 +62,11 @@ export default function LoginForm() {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-7" noValidate>
-
+        <form
+            onSubmit={handleSubmit}
+            className="w-full space-y-6 sm:space-y-7"
+            noValidate
+        >
             {/* Email */}
             <AuthInput
                 name="email"
@@ -82,26 +84,30 @@ export default function LoginForm() {
             />
 
             {/* Password */}
-            <div>
-                <div className="mb-2 flex items-center justify-between">
-                    <label className="text-[11px] font-semibold uppercase tracking-[0.15em]">
+            <div className="w-full">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <label
+                        htmlFor="login-password"
+                        className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-800 sm:text-[11px] sm:tracking-[0.18em]"
+                    >
                         Password
                     </label>
 
                     <Link
                         href="/auth/forgot-password"
-                        className="text-[10px] font-medium text-neutral-500 underline underline-offset-4 transition hover:text-black"
+                        className="text-[10px] font-medium text-neutral-500 underline decoration-neutral-300 underline-offset-4 transition-colors duration-200 hover:text-black hover:decoration-black sm:text-[11px]"
                     >
                         Forgot password?
                     </Link>
                 </div>
 
                 <div className="relative">
-                    <div className="pointer-events-none absolute left-5 top-1/2 z-10 -translate-y-1/2 text-neutral-400">
-                        <LockKeyhole size={18} />
+                    <div className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-neutral-400 sm:left-5">
+                        <LockKeyhole size={18} strokeWidth={1.8} />
                     </div>
 
                     <input
+                        id="login-password"
                         type={showPassword ? "text" : "password"}
                         name="password"
                         autoComplete="current-password"
@@ -109,46 +115,60 @@ export default function LoginForm() {
                         value={password}
                         onChange={(event) => {
                             setPassword(event.target.value);
-                            setErrors((prev) => ({ ...prev, password: "" }));
+                            setErrors((prev) => ({
+                                ...prev,
+                                password: "",
+                            }));
                         }}
-                        className={`h-14 w-full border bg-[#FAFAFA] pl-12 pr-14 text-sm outline-none transition-all placeholder:text-neutral-400 focus:bg-white focus:ring-1 ${
+                        aria-invalid={Boolean(errors.password)}
+                        aria-describedby={
+                            errors.password ? "password-error" : undefined
+                        }
+                        className={`h-13 w-full rounded-sm border bg-[#F8F8F8] pl-11 pr-12 text-[13px] text-neutral-900 outline-none transition-all duration-200 placeholder:text-neutral-400 hover:border-neutral-300 focus:bg-white focus:ring-4 sm:h-14 sm:pl-12 sm:pr-14 sm:text-sm ${
                             errors.password
-                                ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                                : "border-neutral-200 focus:border-black focus:ring-black/10"
+                                ? "border-red-300 focus:border-red-500 focus:ring-red-50"
+                                : "border-neutral-200 focus:border-neutral-800 focus:ring-neutral-100"
                         }`}
                     />
 
                     <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 transition hover:text-black"
+                        aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                        }
+                        aria-pressed={showPassword}
+                        className="absolute right-3.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-sm text-neutral-400 transition-colors duration-200 hover:bg-neutral-100 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 sm:right-4"
                     >
                         {showPassword ? (
-                            <EyeOff size={18} />
+                            <EyeOff size={18} strokeWidth={1.8} />
                         ) : (
-                            <Eye size={18} />
+                            <Eye size={18} strokeWidth={1.8} />
                         )}
                     </button>
                 </div>
 
                 {errors.password && (
-                    <p className="mt-2 text-xs text-red-500">
+                    <p
+                        id="password-error"
+                        role="alert"
+                        className="mt-2 text-[11px] font-medium text-red-600 sm:text-xs"
+                    >
                         {errors.password}
                     </p>
                 )}
             </div>
 
             {/* Remember Me */}
-            <label className="group flex cursor-pointer items-center gap-3">
+            <label className="group flex w-fit cursor-pointer items-center gap-3 py-1">
                 <input
                     type="checkbox"
                     checked={remember}
                     onChange={(event) => setRemember(event.target.checked)}
-                    className="h-4 w-4 cursor-pointer accent-black"
+                    className="h-4 w-4 cursor-pointer rounded-sm border-neutral-300 accent-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2"
                 />
 
-                <span className="text-xs text-neutral-500 transition group-hover:text-black">
+                <span className="text-[11px] text-neutral-600 transition-colors duration-200 group-hover:text-black sm:text-xs">
                     Keep me signed in
                 </span>
             </label>
@@ -157,29 +177,38 @@ export default function LoginForm() {
             <button
                 type="submit"
                 disabled={loading}
-                className="group flex h-16 w-full items-center justify-between bg-black px-7 text-white transition-all duration-300 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="group flex h-14 w-full items-center justify-between rounded-sm bg-black px-5 text-white shadow-sm transition-all duration-300 hover:bg-neutral-800 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-4 disabled:cursor-not-allowed disabled:opacity-60 sm:h-16 sm:px-7"
             >
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em]">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] sm:text-[11px] sm:tracking-[0.2em]">
                     {loading ? "Signing In..." : "Sign In"}
                 </span>
 
                 <motion.span
                     animate={
-                        reduceMotion
+                        reduceMotion || loading
                             ? undefined
-                            : { x: loading ? 0 : [0, 4, 0] }
+                            : { x: [0, 4, 0] }
                     }
                     transition={
-                        reduceMotion
+                        reduceMotion || loading
                             ? undefined
                             : {
                                   duration: 1.5,
-                                  repeat: loading ? 0 : Infinity,
+                                  repeat: Infinity,
                                   ease: "easeInOut",
                               }
                     }
+                    className="flex items-center justify-center"
                 >
-                    <ArrowRight size={19} />
+                    {loading ? (
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                    ) : (
+                        <ArrowRight
+                            size={19}
+                            strokeWidth={1.8}
+                            className="transition-transform duration-300 group-hover:translate-x-1"
+                        />
+                    )}
                 </motion.span>
             </button>
 
@@ -187,10 +216,13 @@ export default function LoginForm() {
             <AnimatePresence mode="wait">
                 {message && (
                     <motion.div
-                        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                        initial={
+                            reduceMotion ? false : { opacity: 0, y: 8 }
+                        }
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
-                        className="border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-800"
+                        role="status"
+                        className="rounded-sm border border-emerald-200 bg-emerald-50 px-4 py-3 text-[11px] leading-6 text-emerald-800 sm:text-xs"
                     >
                         {message}
                     </motion.div>

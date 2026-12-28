@@ -42,22 +42,10 @@ const categories = [
 ];
 
 const quickLinks = [
-    {
-        title: "All Products",
-        href: "/shop",
-    },
-    {
-        title: "New Arrivals",
-        href: "/shop?sort=newest",
-    },
-    {
-        title: "Best Sellers",
-        href: "/shop?sort=popular",
-    },
-    {
-        title: "Sale",
-        href: "/shop?sale=true",
-    },
+    { title: "All Products", href: "/shop" },
+    { title: "New Arrivals", href: "/shop?sort=newest" },
+    { title: "Best Sellers", href: "/shop?sort=popular" },
+    { title: "Sale", href: "/shop?sale=true" },
 ];
 
 const menuVariants = {
@@ -107,6 +95,7 @@ const itemVariants = {
 
 export default function ShopDropdown() {
     const [open, setOpen] = useState(false);
+
     const closeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -137,6 +126,11 @@ export default function ShopDropdown() {
         setOpen(false);
     };
 
+    const handleToggle = () => {
+        clearCloseTimeout();
+        setOpen((prev) => !prev);
+    };
+
     useEffect(() => {
         return () => {
             clearCloseTimeout();
@@ -146,7 +140,7 @@ export default function ShopDropdown() {
     useEffect(() => {
         if (!open) return;
 
-        const handleClickOutside = (event: MouseEvent) => {
+        const handleClickOutside = (event: MouseEvent | TouchEvent) => {
             if (
                 containerRef.current &&
                 !containerRef.current.contains(event.target as Node)
@@ -162,10 +156,12 @@ export default function ShopDropdown() {
         };
 
         document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("touchstart", handleClickOutside);
         document.addEventListener("keydown", handleEscape);
 
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("touchstart", handleClickOutside);
             document.removeEventListener("keydown", handleEscape);
         };
     }, [open]);
@@ -180,10 +176,11 @@ export default function ShopDropdown() {
             {/* Trigger */}
             <button
                 type="button"
-                onClick={() => setOpen((prev) => !prev)}
+                onClick={handleToggle}
                 aria-expanded={open}
                 aria-haspopup="true"
-                className={`group relative flex h-10 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-300 ${
+                aria-controls="noir-shop-menu"
+                className={`group relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors duration-300 xl:gap-2 xl:text-[11px] xl:tracking-[0.14em] ${
                     open ? "text-black" : "text-black/60 hover:text-black"
                 }`}
             >
@@ -192,7 +189,7 @@ export default function ShopDropdown() {
                 <ChevronDown
                     size={13}
                     strokeWidth={1.6}
-                    className={`transition-transform duration-300 ${
+                    className={`shrink-0 transition-transform duration-300 ${
                         open ? "rotate-180" : ""
                     }`}
                 />
@@ -213,26 +210,27 @@ export default function ShopDropdown() {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.2 }}
-                            className="fixed inset-0 top-[110px] z-40 hidden bg-black/[0.025] backdrop-blur-[2px] lg:block"
+                            className="fixed inset-x-0 bottom-0 top-[110px] z-40 hidden bg-black/[0.025] backdrop-blur-[2px] lg:block"
                             onMouseEnter={handleClose}
                         />
 
                         {/* Mega Menu */}
                         <motion.div
+                            id="noir-shop-menu"
                             variants={reduceMotion ? undefined : menuVariants}
                             initial={reduceMotion ? false : "hidden"}
                             animate="visible"
                             exit={reduceMotion ? undefined : "exit"}
-                            className="absolute left-1/2 top-[calc(100%+22px)] z-50 hidden w-[760px] -translate-x-1/2 border border-black/[0.07] bg-white shadow-[0_30px_100px_rgba(0,0,0,0.13)] lg:block"
+                            className="absolute left-1/2 top-[calc(100%+18px)] z-50 hidden w-[min(760px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden border border-black/[0.07] bg-white shadow-[0_30px_100px_rgba(0,0,0,0.13)] lg:block"
                         >
                             {/* Top Header */}
-                            <div className="flex items-center justify-between border-b border-black/[0.07] px-9 py-6">
-                                <div>
-                                    <p className="text-[9px] font-semibold uppercase tracking-[0.25em] text-black/35">
+                            <div className="flex items-center justify-between gap-4 border-b border-black/[0.07] px-5 py-5 sm:px-7 lg:px-9 lg:py-6">
+                                <div className="min-w-0">
+                                    <p className="text-[8px] font-semibold uppercase tracking-[0.22em] text-black/35 sm:text-[9px] sm:tracking-[0.25em]">
                                         THE NOIR EXPERIENCE
                                     </p>
 
-                                    <h3 className="mt-2 text-[17px] font-semibold tracking-[-0.04em]">
+                                    <h3 className="mt-2 text-[15px] font-semibold tracking-[-0.04em] sm:text-[17px]">
                                         Find your style.
                                     </h3>
                                 </div>
@@ -240,9 +238,14 @@ export default function ShopDropdown() {
                                 <Link
                                     href="/shop"
                                     onClick={handleClose}
-                                    className="group flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.15em] text-black/60 transition-colors hover:text-black"
+                                    className="group flex shrink-0 items-center gap-1.5 text-[8px] font-semibold uppercase tracking-[0.1em] text-black/60 transition-colors hover:text-black sm:gap-2 sm:text-[9px] sm:tracking-[0.15em]"
                                 >
-                                    Explore Everything
+                                    <span className="hidden sm:inline">
+                                        Explore Everything
+                                    </span>
+                                    <span className="sm:hidden">
+                                        Explore All
+                                    </span>
 
                                     <ArrowUpRight
                                         size={14}
@@ -252,23 +255,21 @@ export default function ShopDropdown() {
                             </div>
 
                             {/* Main Content */}
-                            <div className="grid grid-cols-[1fr_260px]">
-
+                            <div className="grid grid-cols-[minmax(0,1fr)_minmax(210px,260px)]">
                                 {/* Categories */}
-                                <div className="p-9">
-
-                                    <div className="mb-7 flex items-center justify-between">
-                                        <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-black/35">
+                                <div className="min-w-0 p-5 sm:p-7 lg:p-9">
+                                    <div className="mb-5 flex items-center justify-between gap-2 sm:mb-7">
+                                        <span className="text-[8px] font-semibold uppercase tracking-[0.16em] text-black/35 sm:text-[9px] sm:tracking-[0.2em]">
                                             Shop by Category
                                         </span>
 
-                                        <span className="text-[9px] tracking-wider text-black/30">
+                                        <span className="whitespace-nowrap text-[8px] tracking-wider text-black/30 sm:text-[9px]">
                                             03 CATEGORIES
                                         </span>
                                     </div>
 
-                                    <div className="space-y-2">
-                                        {categories.map((category, index) => {
+                                    <div className="space-y-1.5 sm:space-y-2">
+                                        {categories.map((category) => {
                                             const Icon = category.icon;
 
                                             return (
@@ -283,37 +284,37 @@ export default function ShopDropdown() {
                                                     <Link
                                                         href={category.href}
                                                         onClick={handleClose}
-                                                        className="group relative flex items-center gap-4 border border-transparent p-3 transition-all duration-300 hover:border-black/[0.07] hover:bg-[#FAFAFA]"
+                                                        className="group relative flex min-w-0 items-center gap-3 border border-transparent p-2 transition-all duration-300 hover:border-black/[0.07] hover:bg-[#FAFAFA] sm:gap-4 sm:p-3"
                                                     >
                                                         {/* Icon */}
-                                                        <div className="relative flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden bg-[#F3F3F3] transition-colors duration-300 group-hover:bg-black">
+                                                        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden bg-[#F3F3F3] transition-colors duration-300 group-hover:bg-black sm:h-[52px] sm:w-[52px]">
                                                             <Icon
-                                                                size={21}
+                                                                size={19}
                                                                 strokeWidth={1.4}
-                                                                className="text-black transition-all duration-300 group-hover:scale-110 group-hover:text-white"
+                                                                className="text-black transition-all duration-300 group-hover:scale-110 group-hover:text-white sm:h-[21px] sm:w-[21px]"
                                                             />
                                                         </div>
 
                                                         {/* Text */}
                                                         <div className="min-w-0 flex-1">
                                                             <div className="flex items-center gap-2">
-                                                                <h4 className="text-[12px] font-semibold tracking-tight text-black transition-transform duration-300 group-hover:translate-x-1">
+                                                                <h4 className="truncate text-[10px] font-semibold tracking-tight text-black transition-transform duration-300 group-hover:translate-x-1 sm:text-[12px]">
                                                                     {category.title}
                                                                 </h4>
 
-                                                                <span className="text-[8px] text-black/25">
+                                                                <span className="shrink-0 text-[8px] text-black/25">
                                                                     {category.number}
                                                                 </span>
                                                             </div>
 
-                                                            <p className="mt-1 text-[10px] text-black/40">
+                                                            <p className="mt-1 truncate text-[9px] text-black/40 sm:text-[10px]">
                                                                 {category.description}
                                                             </p>
                                                         </div>
 
                                                         {/* Arrow */}
                                                         <ArrowUpRight
-                                                            size={16}
+                                                            size={15}
                                                             strokeWidth={1.5}
                                                             className="shrink-0 text-black/25 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-black"
                                                         />
@@ -324,25 +325,25 @@ export default function ShopDropdown() {
                                     </div>
 
                                     {/* Quick Links */}
-                                    <div className="mt-8 border-t border-black/[0.07] pt-6">
-                                        <div className="mb-5 flex items-center gap-2">
+                                    <div className="mt-6 border-t border-black/[0.07] pt-5 sm:mt-8 sm:pt-6">
+                                        <div className="mb-4 flex items-center gap-2 sm:mb-5">
                                             <Sparkles
                                                 size={13}
                                                 strokeWidth={1.5}
                                             />
 
-                                            <span className="text-[9px] font-semibold uppercase tracking-[0.2em]">
+                                            <span className="text-[8px] font-semibold uppercase tracking-[0.16em] sm:text-[9px] sm:tracking-[0.2em]">
                                                 Explore More
                                             </span>
                                         </div>
 
-                                        <div className="flex flex-wrap gap-x-6 gap-y-3">
+                                        <div className="flex flex-wrap gap-x-4 gap-y-3 sm:gap-x-6">
                                             {quickLinks.map((item) => (
                                                 <Link
                                                     key={item.title}
                                                     href={item.href}
                                                     onClick={handleClose}
-                                                    className="group flex items-center gap-1 text-[9px] font-medium uppercase tracking-[0.1em] text-black/45 transition-colors hover:text-black"
+                                                    className="group flex items-center gap-1 whitespace-nowrap text-[8px] font-medium uppercase tracking-[0.07em] text-black/45 transition-colors hover:text-black sm:text-[9px] sm:tracking-[0.1em]"
                                                 >
                                                     {item.title}
 
@@ -357,8 +358,7 @@ export default function ShopDropdown() {
                                 </div>
 
                                 {/* Featured Image */}
-                                <div className="group relative min-h-[440px] overflow-hidden bg-[#EAE8E3]">
-
+                                <div className="group relative min-h-[390px] overflow-hidden bg-[#EAE8E3] lg:min-h-[440px]">
                                     <motion.img
                                         initial={
                                             reduceMotion
@@ -379,8 +379,8 @@ export default function ShopDropdown() {
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/5" />
 
                                     {/* Top Label */}
-                                    <div className="absolute left-6 right-6 top-6 flex items-center justify-between">
-                                        <span className="text-[8px] font-semibold uppercase tracking-[0.2em] text-white/80">
+                                    <div className="absolute left-4 right-4 top-5 flex items-center justify-between sm:left-6 sm:right-6 sm:top-6">
+                                        <span className="text-[7px] font-semibold uppercase tracking-[0.16em] text-white/80 sm:text-[8px] sm:tracking-[0.2em]">
                                             NOIR SELECTION
                                         </span>
 
@@ -390,7 +390,7 @@ export default function ShopDropdown() {
                                     </div>
 
                                     {/* Bottom Content */}
-                                    <div className="absolute bottom-0 left-0 right-0 p-7">
+                                    <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 lg:p-7">
                                         <motion.div
                                             initial={
                                                 reduceMotion
@@ -406,17 +406,17 @@ export default function ShopDropdown() {
                                                 duration: 0.5,
                                             }}
                                         >
-                                            <span className="text-[9px] font-medium uppercase tracking-[0.25em] text-white/60">
+                                            <span className="text-[8px] font-medium uppercase tracking-[0.2em] text-white/60 sm:text-[9px] sm:tracking-[0.25em]">
                                                 NEW SEASON / 2026
                                             </span>
 
-                                            <h3 className="mt-3 text-[32px] font-medium leading-[1.05] tracking-[-0.06em] text-white">
+                                            <h3 className="mt-3 text-[26px] font-medium leading-[1.05] tracking-[-0.06em] text-white sm:text-[30px] lg:text-[32px]">
                                                 Beyond
                                                 <br />
                                                 The Ordinary.
                                             </h3>
 
-                                            <p className="mt-3 max-w-[190px] text-[10px] leading-5 text-white/65">
+                                            <p className="mt-3 max-w-[190px] text-[9px] leading-5 text-white/65 sm:text-[10px]">
                                                 Discover pieces that make
                                                 every detail matter.
                                             </p>
@@ -424,11 +424,16 @@ export default function ShopDropdown() {
                                             <Link
                                                 href="/shop?sort=newest"
                                                 onClick={handleClose}
-                                                className="mt-6 flex h-11 w-full items-center justify-between bg-white px-4 text-[9px] font-semibold uppercase tracking-[0.15em] text-black transition-colors duration-300 hover:bg-black hover:text-white"
+                                                className="mt-5 flex min-h-10 w-full items-center justify-between gap-2 bg-white px-3 text-[8px] font-semibold uppercase tracking-[0.1em] text-black transition-colors duration-300 hover:bg-black hover:text-white sm:mt-6 sm:px-4 sm:text-[9px] sm:tracking-[0.15em]"
                                             >
-                                                Discover New Arrivals
+                                                <span>
+                                                    Discover New Arrivals
+                                                </span>
 
-                                                <ArrowRight size={15} />
+                                                <ArrowRight
+                                                    size={15}
+                                                    className="shrink-0"
+                                                />
                                             </Link>
                                         </motion.div>
                                     </div>
@@ -436,12 +441,12 @@ export default function ShopDropdown() {
                             </div>
 
                             {/* Bottom Bar */}
-                            <div className="flex items-center justify-between border-t border-black/[0.07] bg-[#FAFAFA] px-9 py-4">
-                                <span className="text-[8px] font-medium uppercase tracking-[0.2em] text-black/35">
+                            <div className="flex items-center justify-between gap-3 border-t border-black/[0.07] bg-[#FAFAFA] px-5 py-3 sm:px-7 sm:py-4 lg:px-9">
+                                <span className="text-[7px] font-medium uppercase tracking-[0.15em] text-black/35 sm:text-[8px] sm:tracking-[0.2em]">
                                     BEYOND THE ORDINARY.
                                 </span>
 
-                                <span className="text-[8px] tracking-[0.15em] text-black/30">
+                                <span className="whitespace-nowrap text-[7px] tracking-[0.1em] text-black/30 sm:text-[8px] sm:tracking-[0.15em]">
                                     NOIR STUDIO © 2026
                                 </span>
                             </div>

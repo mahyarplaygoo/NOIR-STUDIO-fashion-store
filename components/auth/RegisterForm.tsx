@@ -1,12 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+    AnimatePresence,
+    motion,
+    useReducedMotion,
+} from "framer-motion";
+
 import {
     ArrowRight,
     Eye,
     EyeOff,
     Mail,
+    Check,
 } from "lucide-react";
 
 import AuthInput from "./AuthInput";
@@ -22,6 +28,35 @@ interface FormErrors {
     confirmPassword?: string;
     terms?: string;
 }
+
+const fieldVariants = {
+    hidden: {
+        opacity: 0,
+        y: 18,
+    },
+    visible: {
+        opacity: 1,
+        y: 0,
+    },
+};
+
+const errorVariants = {
+    hidden: {
+        opacity: 0,
+        height: 0,
+        y: -5,
+    },
+    visible: {
+        opacity: 1,
+        height: "auto",
+        y: 0,
+    },
+    exit: {
+        opacity: 0,
+        height: 0,
+        y: -5,
+    },
+};
 
 export default function RegisterForm() {
     const shouldReduceMotion = useReducedMotion();
@@ -71,17 +106,21 @@ export default function RegisterForm() {
         }
 
         if (form.password.length < 8) {
-            nextErrors.password = "Password must contain at least 8 characters.";
+            nextErrors.password =
+                "Password must contain at least 8 characters.";
         } else if (getPasswordStrength(form.password) < 3) {
-            nextErrors.password = "Please choose a stronger password.";
+            nextErrors.password =
+                "Please choose a stronger password.";
         }
 
         if (form.confirmPassword !== form.password) {
-            nextErrors.confirmPassword = "Passwords do not match.";
+            nextErrors.confirmPassword =
+                "Passwords do not match.";
         }
 
         if (!acceptedTerms) {
-            nextErrors.terms = "Please accept the terms to continue.";
+            nextErrors.terms =
+                "Please accept the terms to continue.";
         }
 
         setErrors(nextErrors);
@@ -89,7 +128,9 @@ export default function RegisterForm() {
         return Object.keys(nextErrors).length === 0;
     };
 
-    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (
+        event: React.FormEvent<HTMLFormElement>
+    ) => {
         event.preventDefault();
         setMessage("");
 
@@ -97,25 +138,50 @@ export default function RegisterForm() {
 
         setLoading(true);
 
-        // UI preview only. Connect this form to your registration API later.
         await new Promise((resolve) => setTimeout(resolve, 900));
 
         setLoading(false);
-        setMessage("The form is valid. Registration API is not connected yet.");
+
+        setMessage(
+            "The form is valid. Registration API is not connected yet."
+        );
     };
 
+    const animation = shouldReduceMotion
+        ? {}
+        : {
+            initial: "hidden",
+            animate: "visible",
+            variants: {
+                hidden: {},
+                visible: {
+                    transition: {
+                        staggerChildren: 0.075,
+                    },
+                },
+            },
+        };
+
     return (
-        <form onSubmit={handleSubmit} className="space-y-7" noValidate>
-
+        <motion.form
+            onSubmit={handleSubmit}
+            noValidate
+            className="w-full space-y-6 sm:space-y-7"
+            {...animation}
+        >
             {/* Name */}
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-
+            <motion.div
+                variants={fieldVariants}
+                className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4"
+            >
                 <AuthInput
                     name="firstName"
                     label="First name"
                     placeholder="John"
                     value={form.firstName}
-                    onChange={(value) => updateField("firstName", value)}
+                    onChange={(value) =>
+                        updateField("firstName", value)
+                    }
                     error={errors.firstName}
                     autoComplete="given-name"
                 />
@@ -125,42 +191,50 @@ export default function RegisterForm() {
                     label="Last name"
                     placeholder="Doe"
                     value={form.lastName}
-                    onChange={(value) => updateField("lastName", value)}
+                    onChange={(value) =>
+                        updateField("lastName", value)
+                    }
                     error={errors.lastName}
                     autoComplete="family-name"
                 />
-
-            </div>
+            </motion.div>
 
             {/* Email */}
-            <AuthInput
-                name="email"
-                label="Email address"
-                type="email"
-                placeholder="you@example.com"
-                value={form.email}
-                onChange={(value) => updateField("email", value)}
-                error={errors.email}
-                icon={<Mail size={17} />}
-                autoComplete="email"
-            />
+            <motion.div variants={fieldVariants}>
+                <AuthInput
+                    name="email"
+                    label="Email address"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={form.email}
+                    onChange={(value) =>
+                        updateField("email", value)
+                    }
+                    error={errors.email}
+                    icon={<Mail size={17} />}
+                    autoComplete="email"
+                />
+            </motion.div>
 
             {/* Password */}
-            <div>
-
+            <motion.div
+                variants={fieldVariants}
+                className="min-w-0"
+            >
                 <label
                     htmlFor="password"
-                    className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.17em] text-neutral-700"
+                    className="mb-3 block text-[11px] font-bold uppercase tracking-[0.17em] text-black"
                 >
                     Password
                 </label>
 
-                <div className={`group relative flex h-14 items-center border transition-colors duration-200 ${
-                    errors.password
-                        ? "border-red-400"
-                        : "border-neutral-200 focus-within:border-black"
-                }`}>
-
+                <div
+                    className={`group relative flex h-14 w-full items-center overflow-hidden border bg-white transition-all duration-300 sm:h-[58px] ${
+                        errors.password
+                            ? "border-red-500 shadow-[0_0_0_3px_rgba(239,68,68,0.07)]"
+                            : "border-neutral-300 hover:border-neutral-500 focus-within:border-black focus-within:shadow-[0_0_0_3px_rgba(0,0,0,0.06)]"
+                    }`}
+                >
                     <input
                         id="password"
                         name="password"
@@ -171,61 +245,97 @@ export default function RegisterForm() {
                             updateField("password", event.target.value)
                         }
                         placeholder="Create a strong password"
-                        className="h-full w-full bg-transparent px-5 text-sm text-black outline-none placeholder:text-neutral-400"
+                        className="h-full min-w-0 flex-1 bg-transparent px-4 text-sm font-medium text-black outline-none placeholder:text-neutral-400 sm:px-5"
                     />
 
-                    <button
+                    <motion.button
                         type="button"
-                        onClick={() => setShowPassword((value) => !value)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="mr-5 text-neutral-400 transition-colors hover:text-black"
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.85 }}
+                        onClick={() =>
+                            setShowPassword((value) => !value)
+                        }
+                        aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                        }
+                        className="mr-4 flex h-10 w-10 shrink-0 items-center justify-center text-neutral-500 transition-colors hover:text-black sm:mr-3"
                     >
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.span
+                                key={showPassword ? "visible" : "hidden"}
+                                initial={shouldReduceMotion ? false : { opacity: 0, rotate: -25, scale: 0.7 }}
+                                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                                exit={shouldReduceMotion ? undefined : { opacity: 0, rotate: 25, scale: 0.7 }}
+                                transition={{ duration: 0.15 }}
+                            >
+                                {showPassword
+                                    ? <EyeOff size={19} />
+                                    : <Eye size={19} />}
+                            </motion.span>
+                        </AnimatePresence>
+                    </motion.button>
                 </div>
 
-                {errors.password && (
-                    <p className="mt-2 text-xs text-red-500">
-                        {errors.password}
-                    </p>
-                )}
+                <AnimatePresence>
+                    {errors.password && (
+                        <motion.p
+                            variants={errorVariants}
+                            initial="hidden"
+                            animate="visible"
+                            exit="exit"
+                            className="overflow-hidden text-xs font-medium text-red-600"
+                        >
+                            <span className="block pt-2">
+                                {errors.password}
+                            </span>
+                        </motion.p>
+                    )}
+                </AnimatePresence>
 
-                <PasswordStrength password={form.password} />
-
-            </div>
+                <div className="mt-3">
+                    <PasswordStrength password={form.password} />
+                </div>
+            </motion.div>
 
             {/* Confirm Password */}
-            <div>
-
+            <motion.div
+                variants={fieldVariants}
+                className="min-w-0"
+            >
                 <label
                     htmlFor="confirmPassword"
-                    className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.17em] text-neutral-700"
+                    className="mb-3 block text-[11px] font-bold uppercase tracking-[0.17em] text-black"
                 >
                     Confirm password
                 </label>
 
-                <div className={`flex h-14 items-center border transition-colors duration-200 ${
-                    errors.confirmPassword
-                        ? "border-red-400"
-                        : "border-neutral-200 focus-within:border-black"
-                }`}>
-
+                <div
+                    className={`flex h-14 w-full items-center overflow-hidden border bg-white transition-all duration-300 sm:h-[58px] ${
+                        errors.confirmPassword
+                            ? "border-red-500 shadow-[0_0_0_3px_rgba(239,68,68,0.07)]"
+                            : "border-neutral-300 hover:border-neutral-500 focus-within:border-black focus-within:shadow-[0_0_0_3px_rgba(0,0,0,0.06)]"
+                    }`}
+                >
                     <input
                         id="confirmPassword"
                         name="confirmPassword"
-                        type={showConfirmPassword ? "text" : "password"}
+                        type={
+                            showConfirmPassword ? "text" : "password"
+                        }
                         autoComplete="new-password"
                         value={form.confirmPassword}
                         onChange={(event) =>
-                            updateField("confirmPassword", event.target.value)
+                            updateField(
+                                "confirmPassword",
+                                event.target.value
+                            )
                         }
                         placeholder="Repeat your password"
-                        className="h-full w-full bg-transparent px-5 text-sm text-black outline-none placeholder:text-neutral-400"
+                        className="h-full min-w-0 flex-1 bg-transparent px-4 text-sm font-medium text-black outline-none placeholder:text-neutral-400 sm:px-5"
                     />
 
-                    <button
+                    <motion.button
                         type="button"
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.85 }}
                         onClick={() =>
                             setShowConfirmPassword((value) => !value)
                         }
@@ -234,108 +344,162 @@ export default function RegisterForm() {
                                 ? "Hide password"
                                 : "Show password"
                         }
-                        className="mr-5 text-neutral-400 transition-colors hover:text-black"
+                        className="mr-4 flex h-10 w-10 shrink-0 items-center justify-center text-neutral-500 transition-colors hover:text-black sm:mr-3"
                     >
                         {showConfirmPassword
-                            ? <EyeOff size={18} />
-                            : <Eye size={18} />}
-                    </button>
-
+                            ? <EyeOff size={19} />
+                            : <Eye size={19} />}
+                    </motion.button>
                 </div>
 
-                {errors.confirmPassword && (
-                    <p className="mt-2 text-xs text-red-500">
-                        {errors.confirmPassword}
-                    </p>
-                )}
-
-            </div>
+                <AnimatePresence>
+                    {errors.confirmPassword && (
+                        <motion.p
+                            variants={errorVariants}
+                            initial="hidden"
+                            animate="visible"
+                            exit="exit"
+                            className="overflow-hidden text-xs font-medium text-red-600"
+                        >
+                            <span className="block pt-2">
+                                {errors.confirmPassword}
+                            </span>
+                        </motion.p>
+                    )}
+                </AnimatePresence>
+            </motion.div>
 
             {/* Terms */}
-            <div>
+            <motion.div variants={fieldVariants}>
+                <label className="group flex cursor-pointer items-start gap-3">
+                    <span className="relative mt-0.5 flex shrink-0">
+                        <input
+                            type="checkbox"
+                            checked={acceptedTerms}
+                            onChange={(event) => {
+                                setAcceptedTerms(event.target.checked);
 
-                <label className="flex cursor-pointer items-start gap-3">
+                                setErrors((previous) => ({
+                                    ...previous,
+                                    terms: undefined,
+                                }));
+                            }}
+                            className="peer h-[18px] w-[18px] cursor-pointer appearance-none border border-neutral-400 bg-white transition-all duration-200 checked:border-black checked:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                        />
 
-                    <input
-                        type="checkbox"
-                        checked={acceptedTerms}
-                        onChange={(event) => {
-                            setAcceptedTerms(event.target.checked);
-                            setErrors((previous) => ({
-                                ...previous,
-                                terms: undefined,
-                            }));
-                        }}
-                        className="mt-1 h-4 w-4 shrink-0 accent-black"
-                    />
+                        <Check
+                            size={13}
+                            strokeWidth={3}
+                            className="pointer-events-none absolute left-0.5 top-0.5 scale-0 text-white transition-transform duration-200 peer-checked:scale-100"
+                        />
+                    </span>
 
-                    <span className="text-xs leading-6 text-neutral-600">
+                    <span className="text-[11px] leading-6 text-neutral-700 transition-colors group-hover:text-black sm:text-xs">
                         I agree to the{" "}
                         <a
                             href="/terms"
-                            className="font-medium text-black underline underline-offset-2"
+                            className="font-bold text-black underline decoration-neutral-400 underline-offset-4 transition-colors hover:decoration-black"
                         >
                             Terms & Conditions
                         </a>{" "}
                         and{" "}
                         <a
                             href="/privacy"
-                            className="font-medium text-black underline underline-offset-2"
+                            className="font-bold text-black underline decoration-neutral-400 underline-offset-4 transition-colors hover:decoration-black"
                         >
                             Privacy Policy
                         </a>.
                     </span>
-
                 </label>
 
-                {errors.terms && (
-                    <p className="mt-2 text-xs text-red-500">
-                        {errors.terms}
-                    </p>
-                )}
-
-            </div>
+                <AnimatePresence>
+                    {errors.terms && (
+                        <motion.p
+                            variants={errorVariants}
+                            initial="hidden"
+                            animate="visible"
+                            exit="exit"
+                            className="overflow-hidden text-xs font-medium text-red-600"
+                        >
+                            <span className="block pt-2">
+                                {errors.terms}
+                            </span>
+                        </motion.p>
+                    )}
+                </AnimatePresence>
+            </motion.div>
 
             {/* Submit */}
-            <motion.button
-                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
-                disabled={loading}
-                type="submit"
-                className="group flex h-16 w-full items-center justify-between bg-black px-7 text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <motion.div variants={fieldVariants}>
+                <motion.button
+                    whileHover={
+                        shouldReduceMotion || loading
+                            ? undefined
+                            : { y: -3 }
+                    }
+                    whileTap={
+                        shouldReduceMotion || loading
+                            ? undefined
+                            : { scale: 0.985 }
+                    }
+                    disabled={loading}
+                    type="submit"
+                    className="group relative flex h-14 w-full items-center justify-between overflow-hidden bg-black px-5 text-white shadow-[0_5px_15px_rgba(0,0,0,0.12)] transition-all duration-300 hover:bg-neutral-900 hover:shadow-[0_10px_30px_rgba(0,0,0,0.2)] disabled:cursor-not-allowed disabled:opacity-60 sm:h-16 sm:px-7"
+                >
+                    <span className="relative z-10 text-[10px] font-bold uppercase tracking-[0.18em] sm:text-[11px] sm:tracking-[0.2em]">
+                        {loading
+                            ? "Creating account..."
+                            : "Create account"}
+                    </span>
 
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em]">
-                    {loading ? "Creating account..." : "Create account"}
-                </span>
+                    <AnimatePresence mode="wait">
+                        {loading ? (
+                            <motion.span
+                                key="loading"
+                                initial={{ opacity: 0, scale: 0.7 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                            />
+                        ) : (
+                            <motion.span
+                                key="arrow"
+                                initial={{ opacity: 0, x: -8 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: 8 }}
+                                className="relative z-10 flex items-center"
+                            >
+                                <ArrowRight
+                                    size={19}
+                                    className="transition-transform duration-300 group-hover:translate-x-1"
+                                />
+                            </motion.span>
+                        )}
+                    </AnimatePresence>
 
-                {loading ? (
-                    <span className="h-5 w-5 animate-spin rounded-full border border-white/30 border-t-white" />
-                ) : (
-                    <ArrowRight
-                        size={19}
-                        className="transition-transform group-hover:translate-x-1"
-                    />
-                )}
-
-            </motion.button>
+                    <span className="absolute inset-0 -translate-x-full bg-white/10 transition-transform duration-700 group-hover:translate-x-full" />
+                </motion.button>
+            </motion.div>
 
             {/* Feedback */}
             <AnimatePresence mode="wait">
-
                 {message && (
                     <motion.div
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        className="border border-neutral-200 bg-neutral-50 p-5 text-xs leading-6 text-neutral-600"
+                        key="feedback"
+                        initial={
+                            shouldReduceMotion
+                                ? false
+                                : { opacity: 0, y: 12, scale: 0.98 }
+                        }
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.25 }}
+                        className="border border-neutral-300 bg-neutral-100 p-4 text-xs font-medium leading-6 text-neutral-800 sm:p-5"
                     >
                         {message}
                     </motion.div>
                 )}
-
             </AnimatePresence>
-
-        </form>
+        </motion.form>
     );
 }
